@@ -1,0 +1,20 @@
+[
+  {
+    "supplierGstin": "24AAMCS2694H1Z0",
+    "supplier": "Sabarmati Steel Products Pvt. Ltd.",
+    "invoiceNo": "SSP/26-27/0417",
+    "invoiceDate": "19-11-2026",
+    "amount": 120006.0,
+    "paidOn": "21-11-2026",
+    "paymentRef": "NEFT (sample)"
+  },
+  {
+    "supplierGstin": "23AAKFM4821K1Z8",
+    "supplier": "Malwa Steel Traders",
+    "invoiceNo": "MST/26-27/0164",
+    "invoiceDate": "28-10-2026",
+    "amount": 84960,
+    "paidOn": "05-11-2026",
+    "paymentRef": "NEFT (sample)"
+  }
+]

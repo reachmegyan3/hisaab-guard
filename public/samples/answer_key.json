@@ -1,0 +1,131 @@
+{
+  "buyer": {
+    "name": "Shree Narmada Fabricators Pvt. Ltd.",
+    "gstin": "23AAHCS5170N1Z1"
+  },
+  "rules": {
+    "rupeesAtRisk": "Cash you would overpay if you paid this invoice as billed, including GST on the excess.",
+    "itcAtRisk": "Input tax credit you cannot claim until the supplier issues a corrected invoice or credit note.",
+    "rateExcess": "(invoice rate - PO rate) x min(invoice qty, PO qty)",
+    "qtyExcess": "(invoice qty - PO qty) x invoice rate",
+    "arithmeticExcess": "printed amount - (qty x rate)",
+    "blockThreshold": 1000
+  },
+  "samples": [
+    {
+      "id": "sample-1-clean",
+      "files": [
+        "sample-1-clean_Invoice.pdf",
+        "sample-1-clean_PO.pdf"
+      ],
+      "supplier": "Malwa Steel Traders",
+      "supplierGstin": "23AAKFM4821K1Z8",
+      "invoiceNo": "MST/26-27/0182",
+      "invoiceTotals": {
+        "taxable": 174600,
+        "tax": 31428.0,
+        "grandTotal": 206028.0
+      },
+      "flags": [],
+      "rupeesAtRisk": 0,
+      "itcAtRisk": 0,
+      "verdict": "SAFE_TO_PAY",
+      "note": "Everything matches. Proves the tool does not flag clean invoices."
+    },
+    {
+      "id": "sample-2-overbilled",
+      "files": [
+        "sample-2-overbilled_Invoice.pdf",
+        "sample-2-overbilled_PO.pdf",
+        "sample-2-overbilled_RateContract.pdf"
+      ],
+      "supplier": "Rajwada Metal Industries",
+      "supplierGstin": "23AAGFR7315P1ZU",
+      "invoiceNo": "RMI/26-27/0957",
+      "invoiceTotals": {
+        "taxable": 146100,
+        "tax": 26298.0,
+        "grandTotal": 172398.0
+      },
+      "correctGrandTotal": 162722.0,
+      "flags": [
+        {
+          "type": "RATE_MISMATCH",
+          "severity": "high",
+          "line": 1,
+          "item": "TMT Bar Fe500D 16 mm",
+          "detail": "Billed ₹62/kg, PO and Rate Contract clause 4.1 say ₹58/kg",
+          "excessBeforeGst": 4000
+        },
+        {
+          "type": "QTY_MISMATCH",
+          "severity": "high",
+          "line": 2,
+          "item": "MS Channel 75 x 40 mm",
+          "detail": "Billed 650 kg, PO ordered 600 kg",
+          "excessBeforeGst": 3200
+        },
+        {
+          "type": "ARITHMETIC",
+          "severity": "medium",
+          "line": 3,
+          "item": "GI Binding Wire 18 gauge",
+          "detail": "100 kg x ₹85 = ₹8,500 but line amount printed as ₹9,500",
+          "excessBeforeGst": 1000
+        }
+      ],
+      "cleanLines": [
+        4
+      ],
+      "excessBeforeGst": 8200,
+      "gstOnExcess": 1476.0,
+      "rupeesAtRisk": 9676.0,
+      "itcAtRisk": 0,
+      "verdict": "BLOCK_PAYMENT",
+      "note": "Line 4 is correct on purpose. Taxes are calculated correctly on the inflated taxable value, so the tax lines themselves are not flagged."
+    },
+    {
+      "id": "sample-3-gst-trap",
+      "files": [
+        "sample-3-gst-trap_Invoice.pdf",
+        "sample-3-gst-trap_PO.pdf",
+        "seed_paid_invoices.json"
+      ],
+      "supplier": "Sabarmati Steel Products Pvt. Ltd.",
+      "supplierGstin": "24AAMCS2694H1Z0",
+      "invoiceNo": "SSP/26-27/0417",
+      "invoiceTotals": {
+        "taxable": 101700,
+        "tax": 18306.0,
+        "grandTotal": 120006.0
+      },
+      "flags": [
+        {
+          "type": "DUPLICATE_INVOICE",
+          "severity": "critical",
+          "line": null,
+          "detail": "Same supplier GSTIN + invoice no. SSP/26-27/0417 already paid on 21-11-2026 (see seed_paid_invoices.json)",
+          "amount": 120006.0
+        },
+        {
+          "type": "WRONG_GST_TYPE",
+          "severity": "high",
+          "line": null,
+          "detail": "Supplier state 24 (Gujarat), place of supply 23 (Madhya Pradesh): IGST @ 18% applies, but CGST 9% + SGST 9% was charged",
+          "itcBlocked": 18306.0
+        },
+        {
+          "type": "INVALID_GSTIN",
+          "severity": "high",
+          "line": null,
+          "detail": "Buyer GSTIN printed as 23AAHCS5710N1Z1 fails the checksum; correct is 23AAHCS5170N1Z1 (digits '5170' typed as '5710')",
+          "itcBlocked": 18306.0
+        }
+      ],
+      "rupeesAtRisk": 120006.0,
+      "itcAtRisk": 18306.0,
+      "verdict": "BLOCK_PAYMENT",
+      "note": "Line items match the PO exactly, so there are no rate or quantity flags. Grand total equals the correct IGST total; the money problem is the duplicate payment and the blocked ITC."
+    }
+  ]
+}
