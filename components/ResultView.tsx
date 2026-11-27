@@ -39,6 +39,7 @@ export default function ResultView({
   const { result, invoice, po } = data;
   const v = VERDICT[result.verdict];
   const dup = result.flags.some((f) => f.type === "DUPLICATE_INVOICE");
+  const hasTax = (invoice.cgst ?? 0) + (invoice.sgst ?? 0) + (invoice.igst ?? 0) > 0;
   const [paid, setPaid] = useState(false);
 
   function markPaid() {
@@ -56,7 +57,9 @@ export default function ResultView({
   const headline = dup
     ? "This bill was already paid. Paying it again would pay the full amount twice."
     : result.rupeesAtRisk > 0
-      ? "Overbilled, including GST on the extra amount."
+      ? hasTax
+        ? "Overbilled, including GST on the extra amount."
+        : "Overbilled on this bill."
       : "Rates, quantities, totals and GST match your order.";
 
   return (

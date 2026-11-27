@@ -29,6 +29,7 @@ export function buildDisputeEmail(
   const invNo = invoice.docNumber ?? "";
   const poNo = po.docNumber ? (lang === "hi" ? ` (परचेज़ ऑर्डर ${po.docNumber})` : ` (purchase order ${po.docNumber})`) : "";
   const dup = result.flags.some((f) => f.type === "DUPLICATE_INVOICE");
+  const hasTax = (invoice.cgst ?? 0) + (invoice.sgst ?? 0) + (invoice.igst ?? 0) > 0;
 
   const lines = result.flags.map((f, i) => {
     const where = f.line ? (lang === "hi" ? `लाइन ${f.line}: ` : `Line ${f.line}: `) : "";
@@ -46,7 +47,7 @@ export function buildDisputeEmail(
       "",
     ];
     if (dup) parts.push(`यह बिल पहले ही चुकाया जा चुका है, इसलिए हम इसे दोबारा नहीं चुकाएँगे।`);
-    else if (result.rupeesAtRisk > 0) parts.push(`ज़्यादा बिल की गई राशि: ${inr(result.rupeesAtRisk)} (GST सहित)।`);
+    else if (result.rupeesAtRisk > 0) parts.push(`ज़्यादा बिल की गई राशि: ${inr(result.rupeesAtRisk)}${hasTax ? " (GST सहित)" : ""}।`);
     if (result.itcAtRisk > 0) parts.push(`कृपया सही बिल भेजें ताकि हम ${inr(result.itcAtRisk)} का GST क्रेडिट ले सकें।`);
     parts.push("", "कृपया 7 दिनों के अंदर संशोधित बिल या क्रेडिट नोट भेजें। मिलते ही हम भुगतान कर देंगे।", "", "धन्यवाद,", buyer);
     return { subject: `बिल ${invNo} में गलतियाँ: संशोधित बिल या क्रेडिट नोट भेजें`, body: parts.join("\n") };
@@ -61,7 +62,7 @@ export function buildDisputeEmail(
     "",
   ];
   if (dup) parts.push("This invoice has already been paid, so we will not pay it again.");
-  else if (result.rupeesAtRisk > 0) parts.push(`Amount billed in excess: ${inr(result.rupeesAtRisk)}, including GST.`);
+  else if (result.rupeesAtRisk > 0) parts.push(`Amount billed in excess: ${inr(result.rupeesAtRisk)}${hasTax ? ", including GST" : ""}.`);
   if (result.itcAtRisk > 0) parts.push(`Please issue a corrected invoice so we can claim the GST credit of ${inr(result.itcAtRisk)}.`);
   parts.push("", "Please send a revised invoice or a credit note within 7 days. We will release payment as soon as we receive it.", "", "Regards,", buyer);
   return { subject: `Billing issues in invoice ${invNo}: revised invoice or credit note needed`, body: parts.join("\n") };
