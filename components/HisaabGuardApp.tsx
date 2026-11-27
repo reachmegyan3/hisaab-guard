@@ -17,6 +17,19 @@ type Picked = { invoice?: File; po?: File; contract?: File };
 
 const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
 
+// A fictional supplier message for trying the WhatsApp option. It matches the sample purchase order SNF/PO/26-27/0328.
+const EXAMPLE_MESSAGE = `Rajwada Metal Industries, Dewas
+Bill no. RMI/26-27/0991, 24-11-2026
+To: Shree Narmada Fabricators
+
+TMT bar 16mm - 1000 kg x 62 = 62,000
+MS channel 75x40 - 650 kg x 64 = 41,600
+GI binding wire - 100 kg x 85 = 9,500
+MS plate 6mm - 500 kg x 66 = 33,000
+
+Total 1,46,100 + GST
+Payment jaldi kar dijiye 🙏`;
+
 const CHECKS = [
   { name: "Rate", detail: "Billed price against your PO and rate contract" },
   { name: "Quantity", detail: "Billed quantity against what you ordered" },
@@ -43,6 +56,9 @@ export default function HisaabGuardApp() {
   const [phase, setPhase] = useState<Phase>({ kind: "home" });
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked>({});
+  const [invoiceMode, setInvoiceMode] = useState<"file" | "message">("file");
+  const [message, setMessage] = useState("");
+  const [poNote, setPoNote] = useState<string | null>(null);
   const [now, setNow] = useState(0);
 
   // Tick a clock while loading so the person sees time passing.
@@ -84,19 +100,46 @@ export default function HisaabGuardApp() {
     }
   }
 
+  async function fillExampleMessage() {
+    setInvoiceMode("message");
+    setMessage(EXAMPLE_MESSAGE);
+    try {
+      const blob = await (await fetch("/samples/sample-2-overbilled_PO.pdf")).blob();
+      setPicked((p) => ({ ...p, po: new File([blob], "sample-2-overbilled_PO.pdf", { type: "application/pdf" }) }));
+      setPoNote("Using the sample purchase order SNF/PO/26-27/0328 for this example.");
+    } catch {
+      setPoNote(null);
+    }
+  }
+
   async function runUpload(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!picked.invoice || !picked.po) {
-      setError("Add both the supplier invoice and your purchase order.");
+    const fromMessage = invoiceMode === "message";
+    const pasted = message.trim();
+    const invoiceSource = fromMessage
+      ? pasted.length >= 10
+        ? new File([pasted], "whatsapp-message.txt", { type: "text/plain" })
+        : undefined
+      : picked.invoice;
+    if (!invoiceSource || !picked.po) {
+      setError(
+        fromMessage
+          ? "Paste the supplier's message and add your purchase order."
+          : "Add both the supplier invoice and your purchase order.",
+      );
       return;
     }
 
-    setPhase({ kind: "loading", what: `Checking ${picked.invoice.name}`, started: Date.now() });
+    setPhase({
+      kind: "loading",
+      what: fromMessage ? "Checking the supplier's message" : `Checking ${invoiceSource.name}`,
+      started: Date.now(),
+    });
 
-    // Phone photos are shrunk in the browser first; PDFs are sent as they are.
+    // Phone photos are shrunk in the browser first; PDFs and messages are sent as they are.
     const [invoice, po, contract] = await Promise.all([
-      shrinkImage(picked.invoice),
+      shrinkImage(invoiceSource),
       shrinkImage(picked.po),
       picked.contract ? shrinkImage(picked.contract) : Promise.resolve(undefined),
     ]);
@@ -114,17 +157,19 @@ export default function HisaabGuardApp() {
     if (contract) form.append("contract", contract);
     form.append("history", JSON.stringify(loadHistory()));
 
-    const preview: DocPreview = {
-      url: URL.createObjectURL(invoice),
-      kind: invoice.type === "application/pdf" ? "pdf" : "image",
-      name: invoice.name,
-    };
+    const preview: DocPreview = fromMessage
+      ? { url: "", kind: "text", name: "WhatsApp message", text: pasted }
+      : {
+          url: URL.createObjectURL(invoice),
+          kind: invoice.type === "application/pdf" ? "pdf" : "image",
+          name: invoice.name,
+        };
     try {
       const data = await postAudit(form);
       setPhase({ kind: "result", data, preview });
       window.scrollTo({ top: 0 });
     } catch (err) {
-      URL.revokeObjectURL(preview.url);
+      if (preview.url) URL.revokeObjectURL(preview.url);
       setError(err instanceof Error ? err.message : "Couldn't check this bill. Try again.");
       setPhase({ kind: "home" });
     }
@@ -205,27 +250,77 @@ export default function HisaabGuardApp() {
         <form onSubmit={runUpload} className="max-w-xl">
           <h2 className="text-2xl font-bold [font-stretch:80%]">Check your own bill</h2>
           <p className="mt-1 text-sm text-ink/60">
-            PDF or a phone photo, such as one saved from WhatsApp. Photos are made smaller before upload. Files are sent to Google Gemini to be read and aren&apos;t saved by
-            Hisaab Guard.
+            A PDF, a phone photo saved from WhatsApp, or the bill message itself. Everything is sent to Google Gemini
+            to be read and isn&apos;t saved by Hisaab Guard.
           </p>
 
           <div className="mt-6 space-y-4">
+            <div>
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold">Supplier invoice</span>
+                <div role="group" aria-label="How did the bill arrive?" className="flex border border-ink text-sm">
+                  {(
+                    [
+                      ["file", "PDF or photo"],
+                      ["message", "WhatsApp message"],
+                    ] as const
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={invoiceMode === mode}
+                      onClick={() => setInvoiceMode(mode)}
+                      className={`px-3 py-1 font-semibold ${invoiceMode === mode ? "bg-ink text-white" : ""}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {invoiceMode === "file" ? (
+                <input
+                  type="file"
+                  aria-label="Supplier invoice"
+                  accept="application/pdf,image/jpeg,image/png,image/webp"
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPicked((p) => ({ ...p, invoice: e.target.files?.[0] }))}
+                  className="block w-full border border-rule bg-sheet text-sm file:mr-4 file:border-0 file:bg-carbon file:px-4 file:py-2.5 file:font-semibold file:text-white"
+                />
+              ) : (
+                <>
+                  <textarea
+                    aria-label="Supplier's message"
+                    rows={9}
+                    value={message}
+                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setMessage(e.target.value)}
+                    placeholder="Paste the bill message exactly as the supplier sent it"
+                    className="block w-full border border-rule bg-sheet p-3 leading-relaxed"
+                  />
+                  <button type="button" onClick={fillExampleMessage} className="mt-2 text-sm font-semibold text-carbon underline">
+                    Use an example message
+                  </button>
+                </>
+              )}
+            </div>
+
             {(
               [
-                ["invoice", "Supplier invoice", true],
-                ["po", "Your purchase order", true],
-                ["contract", "Rate contract (optional)", false],
+                ["po", "Your purchase order"],
+                ["contract", "Rate contract (optional)"],
               ] as const
-            ).map(([field, label, required]) => (
+            ).map(([field, label]) => (
               <label key={field} className="block">
                 <span className="mb-1 block font-semibold">{label}</span>
                 <input
                   type="file"
                   accept="application/pdf,image/jpeg,image/png,image/webp"
-                  required={required}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPicked((p) => ({ ...p, [field]: e.target.files?.[0] }))}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    const file = e.target.files?.[0];
+                    setPicked((p) => ({ ...p, [field]: file }));
+                    if (field === "po") setPoNote(null);
+                  }}
                   className="block w-full border border-rule bg-sheet text-sm file:mr-4 file:border-0 file:bg-carbon file:px-4 file:py-2.5 file:font-semibold file:text-white"
                 />
+                {field === "po" && poNote && <span className="mt-1 block text-sm text-carbon">{poNote}</span>}
               </label>
             ))}
           </div>

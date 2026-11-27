@@ -74,17 +74,24 @@ export default function ResultView({
           <div className="border border-rule bg-white">
             {preview.kind === "pdf" ? (
               <iframe title={`Invoice ${preview.name}`} src={`${preview.url}#view=FitH`} className="h-[60vh] w-full lg:h-[78vh]" />
-            ) : (
+            ) : preview.kind === "image" ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview.url} alt={`Invoice ${preview.name}`} className="w-full" />
+            ) : (
+              <div className="h-[60vh] overflow-auto bg-[#e3efdf] p-6 lg:h-[78vh]">
+                <p className="text-sm text-ink/60">Message from the supplier</p>
+                <p className="mt-3 max-w-md rounded-lg bg-white px-4 py-3 text-lg leading-relaxed whitespace-pre-wrap">{preview.text}</p>
+              </div>
             )}
           </div>
-          <p className="mt-2 text-sm text-ink/60">
-            Can&apos;t see the invoice?{" "}
-            <a href={preview.url} target="_blank" rel="noreferrer" className="underline">
-              Open it in a new tab
-            </a>
-          </p>
+          {preview.kind !== "text" && (
+            <p className="mt-2 text-sm text-ink/60">
+              Can&apos;t see the invoice?{" "}
+              <a href={preview.url} target="_blank" rel="noreferrer" className="underline">
+                Open it in a new tab
+              </a>
+            </p>
+          )}
           <div
             aria-hidden="true"
             className={`stamp pointer-events-none absolute right-6 bottom-24 border-[5px] border-double px-5 py-2 text-center ${v.tone}`}

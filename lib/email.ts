@@ -15,6 +15,7 @@ const HI_TITLES: Record<Flag["type"], string> = {
   INVALID_GSTIN: "GSTIN गलत छपा है",
   GSTIN_MISMATCH: "GSTIN ऑर्डर से अलग है",
   DUPLICATE_INVOICE: "यह बिल पहले ही चुकाया जा चुका है",
+  NO_GSTIN: "बिल पर GST नंबर नहीं है",
 };
 
 export function buildDisputeEmail(

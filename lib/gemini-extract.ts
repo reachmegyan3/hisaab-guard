@@ -17,7 +17,7 @@ const MODELS = [
 ].filter((m, i, all): m is string => !!m && all.indexOf(m) === i);
 
 export const MODEL = MODELS[0];
-export const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+export const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain"];
 export const MAX_BYTES = 4 * 1024 * 1024; // Vercel rejects request bodies above ~4.5 MB
 
 const TIME_BUDGET_MS = 100_000;  // give up on this document after ~100 s in total
@@ -35,7 +35,10 @@ Rules:
 - If a field is not printed on the document, return null. Never guess.
 - lineNo = the serial number printed on that row (1, 2, 3...).
 - For a purchase order or rate contract, set amount to the printed line amount, or null if none.
-- A rate contract has no quantities: set qty to 1 for its lines.`;
+- A rate contract has no quantities: set qty to 1 for its lines.
+- The document may be an informal message (for example a WhatsApp text from a supplier) instead of a printed invoice.
+  Treat a supplier's bill message as docType INVOICE. Read quantities, rates and amounts from it; fields it doesn't
+  mention (GSTIN, taxes, place of supply) must be null. Number the items 1, 2, 3 in the order they appear.`;
 
 export class ExtractError extends Error {
   status: number;
@@ -60,11 +63,15 @@ function statusOf(err: unknown): number | undefined {
 export async function extractFile(file: File): Promise<{ doc: ExtractedDoc; attempts: number; model: string }> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new ExtractError("GEMINI_API_KEY is missing. Add it to .env.local and restart npm run dev.", 500);
-  if (!ALLOWED_TYPES.includes(file.type)) throw new ExtractError(`${file.name}: upload a PDF, JPG, PNG or WEBP file.`, 415);
+  if (!ALLOWED_TYPES.includes(file.type)) throw new ExtractError(`${file.name}: upload a PDF, JPG, PNG or WEBP file, or paste the message text.`, 415);
   if (file.size > MAX_BYTES) throw new ExtractError(`${file.name} is over 4 MB. Compress the photo and try again.`, 413);
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: CALL_TIMEOUT_MS } });
-  const data = Buffer.from(await file.arrayBuffer()).toString("base64");
+  const isText = file.type === "text/plain";
+  const data = isText ? await file.text() : Buffer.from(await file.arrayBuffer()).toString("base64");
+  const docPart = isText
+    ? { text: `Document (a message pasted by the user):\n"""\n${data}\n"""` }
+    : { inlineData: { mimeType: file.type, data } };
   const started = Date.now();
   let attempts = 0;
   let lastProblem = "";
@@ -76,7 +83,7 @@ export async function extractFile(file: File): Promise<{ doc: ExtractedDoc; atte
       try {
         const res = await ai.models.generateContent({
           model,
-          contents: [{ role: "user", parts: [{ inlineData: { mimeType: file.type, data } }, { text: PROMPT }] }],
+          contents: [{ role: "user", parts: [docPart, { text: PROMPT }] }],
           config: { responseMimeType: "application/json", responseSchema: geminiSchema, temperature: 0 },
         });
         const parsed = ExtractedDoc.safeParse(JSON.parse(res.text ?? ""));

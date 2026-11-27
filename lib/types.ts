@@ -9,4 +9,4 @@ export type AuditResponse = {
   cached?: boolean;
 };
 
-export type DocPreview = { url: string; kind: "pdf" | "image"; name: string };
+export type DocPreview = { url: string; kind: "pdf" | "image" | "text"; name: string; text?: string };

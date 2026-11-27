@@ -12,7 +12,8 @@ export type FlagType =
   | "WRONG_GST_TYPE"
   | "INVALID_GSTIN"
   | "GSTIN_MISMATCH"
-  | "DUPLICATE_INVOICE";
+  | "DUPLICATE_INVOICE"
+  | "NO_GSTIN";
 
 export type Flag = {
   type: FlagType;
@@ -81,14 +82,30 @@ export function isValidGstin(g: string | null | undefined): boolean {
 }
 
 const normInvoiceNo = (s: string | null | undefined) => (s ?? "").toUpperCase().replace(/\s+/g, "");
-const words = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9.]+/g, " ").trim().split(" ").filter(Boolean));
+// Split "16mm" into "16 mm" and "75x40" into "75 x 40", so loose descriptions still line up.
+const words = (s: string) =>
+  new Set(
+    s
+      .toLowerCase()
+      .replace(/(\d)([a-z])/g, "$1 $2")
+      .replace(/([a-z])(\d)/g, "$1 $2")
+      .replace(/[^a-z0-9.]+/g, " ")
+      .trim()
+      .split(" ")
+      .filter(Boolean),
+  );
 
+// How well two item descriptions match, 0 to 1. A size or grade number in the shorter one
+// that is missing from the longer one halves the score, so "TMT 12mm" never matches "TMT 16mm".
 function similarity(a: string, b: string): number {
   const A = words(a), B = words(b);
   if (!A.size || !B.size) return 0;
+  const [small, big] = A.size <= B.size ? [A, B] : [B, A];
   let common = 0;
-  A.forEach((w) => { if (B.has(w)) common++; });
-  return common / new Set([...A, ...B]).size;
+  small.forEach((w) => { if (big.has(w)) common++; });
+  let score = common / small.size;
+  if ([...small].some((w) => /^\d/.test(w) && !big.has(w))) score *= 0.5;
+  return score;
 }
 
 // Find the PO / contract line that describes the same item as an invoice line.
@@ -100,7 +117,7 @@ function findMatch(item: LineItem, candidates: LineItem[]): LineItem | null {
     const score = similarity(item.description, c.description) + sameHsn;
     if (score > bestScore) { bestScore = score; best = c; }
   }
-  return bestScore >= 0.5 ? best : null;
+  return bestScore >= 0.6 ? best : null;
 }
 
 const lineAmount = (it: LineItem) => it.amount ?? it.qty * it.rate;
@@ -141,7 +158,7 @@ export function auditInvoice(input: {
       const excess = (it.rate - agreedRate) * Math.min(it.qty, poLine.qty);
       flags.push({
         type: "RATE_MISMATCH", severity: "high", line: it.lineNo, title: "Rate above agreed price",
-        detail: `Billed ${inr(it.rate)}/${it.unit ?? "unit"}, but ${source} say ${inr(agreedRate)}/${it.unit ?? "unit"}.`,
+        detail: `Billed ${inr(it.rate)}/${it.unit ?? "unit"}, but ${source} ${contractLine ? "say" : "says"} ${inr(agreedRate)}/${it.unit ?? "unit"}.`,
         excessBeforeGst: round2(excess),
       });
     }
@@ -252,6 +269,15 @@ export function auditInvoice(input: {
       type: "GSTIN_MISMATCH", severity: "high", line: null, title: "Invoice is billed to a different GSTIN",
       detail: `The invoice is billed to GSTIN ${invBuyer}, but your GSTIN is ${poBuyer}.`,
       itcBlocked: round2(totalTax),
+    });
+  }
+
+  if (!invSupplier) {
+    if (totalTax > 0) itcProblem = true;
+    flags.push({
+      type: "NO_GSTIN", severity: "medium", line: null, title: "No GST number on this bill",
+      detail: "The bill doesn't show the supplier's GSTIN, so it isn't a valid GST tax invoice. Ask for a proper tax invoice before paying, or you can't claim GST credit.",
+      itcBlocked: totalTax > 0 ? round2(totalTax) : undefined,
     });
   }
 
