@@ -8,7 +8,7 @@ import { extractFile, ExtractError } from "@/lib/gemini-extract";
 import { auditInvoice, type PaidInvoice } from "@/lib/checks";
 import seedHistory from "@/public/samples/seed_paid_invoices.json";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 export async function POST(req: NextRequest) {
   const form = await req.formData();

@@ -4,7 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { extractFile, ExtractError, MODEL } from "@/lib/gemini-extract";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 export async function POST(req: NextRequest) {
   const form = await req.formData();

@@ -1,0 +1,340 @@
+{
+  "sample-1-clean": {
+    "invoice": {
+      "docType": "INVOICE",
+      "docNumber": "MST/26-27/0182",
+      "docDate": "12-11-2026",
+      "referencePoNumber": "SNF/PO/26-27/0311",
+      "supplierName": "Malwa Steel Traders",
+      "supplierGstin": "23AAKFM4821K1Z8",
+      "buyerName": "Shree Narmada Fabricators Pvt. Ltd.",
+      "buyerGstin": "23AAHCS5170N1Z1",
+      "placeOfSupply": "23-Madhya Pradesh",
+      "items": [
+        {
+          "lineNo": 1,
+          "description": "TMT Bar Fe500D 12 mm",
+          "hsn": "7214",
+          "qty": 2000,
+          "unit": "kg",
+          "rate": 58,
+          "amount": 116000
+        },
+        {
+          "lineNo": 2,
+          "description": "MS Angle 50 x 50 x 5 mm",
+          "hsn": "7216",
+          "qty": 800,
+          "unit": "kg",
+          "rate": 62,
+          "amount": 49600
+        },
+        {
+          "lineNo": 3,
+          "description": "Welding Electrodes 2.5 mm (packet of 100)",
+          "hsn": "8311",
+          "qty": 20,
+          "unit": "pkt",
+          "rate": 450,
+          "amount": 9000
+        }
+      ],
+      "taxableValue": 174600,
+      "cgst": 15714,
+      "sgst": 15714,
+      "igst": null,
+      "grandTotal": 206028
+    },
+    "po": {
+      "docType": "PURCHASE_ORDER",
+      "docNumber": "SNF/PO/26-27/0311",
+      "docDate": "05-11-2026",
+      "referencePoNumber": null,
+      "supplierName": "Malwa Steel Traders",
+      "supplierGstin": "23AAKFM4821K1Z8",
+      "buyerName": "Shree Narmada Fabricators Pvt. Ltd.",
+      "buyerGstin": "23AAHCS5170N1Z1",
+      "placeOfSupply": null,
+      "items": [
+        {
+          "lineNo": 1,
+          "description": "TMT Bar Fe500D 12 mm",
+          "hsn": "7214",
+          "qty": 2000,
+          "unit": "kg",
+          "rate": 58,
+          "amount": 116000
+        },
+        {
+          "lineNo": 2,
+          "description": "MS Angle 50 x 50 x 5 mm",
+          "hsn": "7216",
+          "qty": 800,
+          "unit": "kg",
+          "rate": 62,
+          "amount": 49600
+        },
+        {
+          "lineNo": 3,
+          "description": "Welding Electrodes 2.5 mm (packet of 100)",
+          "hsn": "8311",
+          "qty": 20,
+          "unit": "pkt",
+          "rate": 450,
+          "amount": 9000
+        }
+      ],
+      "taxableValue": 174600,
+      "cgst": null,
+      "sgst": null,
+      "igst": null,
+      "grandTotal": null
+    },
+    "rateContract": null,
+    "complete": true,
+    "savedAt": "2026-11-27T02:15:27.552Z"
+  },
+  "sample-2-overbilled": {
+    "invoice": {
+      "docType": "INVOICE",
+      "docNumber": "RMI/26-27/0957",
+      "docDate": "17-11-2026",
+      "referencePoNumber": "SNF/PO/26-27/0328",
+      "supplierName": "Rajwada Metal Industries",
+      "supplierGstin": "23AAGFR7315P1ZU",
+      "buyerName": "Shree Narmada Fabricators Pvt. Ltd.",
+      "buyerGstin": "23AAHCS5170N1Z1",
+      "placeOfSupply": "23-Madhya Pradesh",
+      "items": [
+        {
+          "lineNo": 1,
+          "description": "TMT Bar Fe500D 16 mm",
+          "hsn": "7214",
+          "qty": 1000,
+          "unit": "kg",
+          "rate": 62,
+          "amount": 62000
+        },
+        {
+          "lineNo": 2,
+          "description": "MS Channel 75 x 40 mm",
+          "hsn": "7216",
+          "qty": 650,
+          "unit": "kg",
+          "rate": 64,
+          "amount": 41600
+        },
+        {
+          "lineNo": 3,
+          "description": "GI Binding Wire 18 gauge",
+          "hsn": "7217",
+          "qty": 100,
+          "unit": "kg",
+          "rate": 85,
+          "amount": 9500
+        },
+        {
+          "lineNo": 4,
+          "description": "MS Plate 6 mm",
+          "hsn": "7208",
+          "qty": 500,
+          "unit": "kg",
+          "rate": 66,
+          "amount": 33000
+        }
+      ],
+      "taxableValue": 146100,
+      "cgst": 13149,
+      "sgst": 13149,
+      "igst": null,
+      "grandTotal": 172398
+    },
+    "po": {
+      "docType": "PURCHASE_ORDER",
+      "docNumber": "SNF/PO/26-27/0328",
+      "docDate": "10-11-2026",
+      "referencePoNumber": "SNF/RC/2026/07",
+      "supplierName": "Rajwada Metal Industries",
+      "supplierGstin": "23AAGFR7315P1ZU",
+      "buyerName": "Shree Narmada Fabricators Pvt. Ltd.",
+      "buyerGstin": "23AAHCS5170N1Z1",
+      "placeOfSupply": null,
+      "items": [
+        {
+          "lineNo": 1,
+          "description": "TMT Bar Fe500D 16 mm",
+          "hsn": "7214",
+          "qty": 1000,
+          "unit": "kg",
+          "rate": 58,
+          "amount": 58000
+        },
+        {
+          "lineNo": 2,
+          "description": "MS Channel 75 x 40 mm",
+          "hsn": "7216",
+          "qty": 600,
+          "unit": "kg",
+          "rate": 64,
+          "amount": 38400
+        },
+        {
+          "lineNo": 3,
+          "description": "GI Binding Wire 18 gauge",
+          "hsn": "7217",
+          "qty": 100,
+          "unit": "kg",
+          "rate": 85,
+          "amount": 8500
+        },
+        {
+          "lineNo": 4,
+          "description": "MS Plate 6 mm",
+          "hsn": "7208",
+          "qty": 500,
+          "unit": "kg",
+          "rate": 66,
+          "amount": 33000
+        }
+      ],
+      "taxableValue": 137900,
+      "cgst": null,
+      "sgst": null,
+      "igst": null,
+      "grandTotal": 137900
+    },
+    "rateContract": {
+      "docType": "RATE_CONTRACT",
+      "docNumber": "SNF/RC/2026/07",
+      "docDate": null,
+      "referencePoNumber": null,
+      "supplierName": "Rajwada Metal Industries",
+      "supplierGstin": "23AAGFR7315P1ZU",
+      "buyerName": "Shree Narmada Fabricators Pvt. Ltd.",
+      "buyerGstin": "23AAHCS5170N1Z1",
+      "placeOfSupply": null,
+      "items": [
+        {
+          "lineNo": 1,
+          "description": "TMT Bar Fe500D 16 mm",
+          "hsn": "7214",
+          "qty": 1,
+          "unit": "kg",
+          "rate": 58,
+          "amount": null
+        },
+        {
+          "lineNo": 2,
+          "description": "MS Channel 75 x 40 mm",
+          "hsn": "7216",
+          "qty": 1,
+          "unit": "kg",
+          "rate": 64,
+          "amount": null
+        },
+        {
+          "lineNo": 3,
+          "description": "GI Binding Wire 18 gauge",
+          "hsn": "7217",
+          "qty": 1,
+          "unit": "kg",
+          "rate": 85,
+          "amount": null
+        },
+        {
+          "lineNo": 4,
+          "description": "MS Plate 6 mm",
+          "hsn": "7208",
+          "qty": 1,
+          "unit": "kg",
+          "rate": 66,
+          "amount": null
+        }
+      ],
+      "taxableValue": null,
+      "cgst": null,
+      "sgst": null,
+      "igst": null,
+      "grandTotal": null
+    },
+    "complete": true,
+    "savedAt": "2026-11-27T02:18:18.638Z"
+  },
+  "sample-3-gst-trap": {
+    "invoice": {
+      "docType": "INVOICE",
+      "docNumber": "SSP/26-27/0417",
+      "docDate": "19-11-2026",
+      "referencePoNumber": "SNF/PO/26-27/0335",
+      "supplierName": "Sabarmati Steel Products Pvt. Ltd.",
+      "supplierGstin": "24AAMCS2694H1Z0",
+      "buyerName": "Shree Narmada Fabricators Pvt. Ltd.",
+      "buyerGstin": "23AAHCS5710N1Z1",
+      "placeOfSupply": "23-Madhya Pradesh",
+      "items": [
+        {
+          "lineNo": 1,
+          "description": "Stainless Steel Sheet 304, 2 mm",
+          "hsn": "7219",
+          "qty": 300,
+          "unit": "kg",
+          "rate": 235,
+          "amount": 70500
+        },
+        {
+          "lineNo": 2,
+          "description": "Stainless Steel Round Pipe 304, 1.5 inch",
+          "hsn": "7306",
+          "qty": 120,
+          "unit": "kg",
+          "rate": 260,
+          "amount": 31200
+        }
+      ],
+      "taxableValue": 101700,
+      "cgst": 9153,
+      "sgst": 9153,
+      "igst": null,
+      "grandTotal": 120006
+    },
+    "po": {
+      "docType": "PURCHASE_ORDER",
+      "docNumber": "SNF/PO/26-27/0335",
+      "docDate": "12-11-2026",
+      "referencePoNumber": null,
+      "supplierName": "Sabarmati Steel Products Pvt. Ltd.",
+      "supplierGstin": "24AAMCS2694H1Z0",
+      "buyerName": "Shree Narmada Fabricators Pvt. Ltd.",
+      "buyerGstin": "23AAHCS5170N1Z1",
+      "placeOfSupply": null,
+      "items": [
+        {
+          "lineNo": 1,
+          "description": "Stainless Steel Sheet 304, 2 mm",
+          "hsn": "7219",
+          "qty": 300,
+          "unit": "kg",
+          "rate": 235,
+          "amount": 70500
+        },
+        {
+          "lineNo": 2,
+          "description": "Stainless Steel Round Pipe 304, 1.5 inch",
+          "hsn": "7306",
+          "qty": 120,
+          "unit": "kg",
+          "rate": 260,
+          "amount": 31200
+        }
+      ],
+      "taxableValue": 101700,
+      "cgst": null,
+      "sgst": null,
+      "igst": null,
+      "grandTotal": null
+    },
+    "rateContract": null,
+    "complete": true,
+    "savedAt": "2026-11-27T02:19:43.909Z"
+  }
+}
